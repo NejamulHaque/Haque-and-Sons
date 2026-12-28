@@ -1,5 +1,6 @@
 "use client";
 
+import { starterPrice } from "./Enquiry";
 import { useRef, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import {
@@ -97,7 +98,7 @@ export function Hero3D() {
   return (
     <section
       id="home"
-      className="relative min-h-[92vh] flex items-center justify-center overflow-hidden bg-black pt-20"
+      className="relative min-h-[92vh] flex items-center justify-center overflow-hidden bg-black pt-24 pb-20"
     >
       {/* 3D Canvas Scene */}
       <div className="absolute inset-0 z-0">
@@ -153,9 +154,9 @@ export function Hero3D() {
           transition={{ duration: 0.7, delay: 0.15 }}
           className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.06] text-white"
         >
-          Building the{" "}
+          Websites and{" "}
           <span className="bg-gradient-to-b from-white via-neutral-200 to-neutral-400 bg-clip-text text-transparent">
-            Future of Software
+            Custom Software
           </span>
         </motion.h1>
 
@@ -166,12 +167,7 @@ export function Hero3D() {
           transition={{ duration: 0.7, delay: 0.3 }}
           className="mt-6 text-base sm:text-lg md:text-xl text-neutral-400 max-w-2xl mx-auto leading-relaxed font-normal"
         >
-          Haque & Sons crafts high-performance AI command centers, interactive 3D platforms,
-          and zero-trust software architectures — engineered by{" "}
-          <span className="text-white font-medium">
-            Nejamul Haque
-          </span>
-          .
+          Get a mobile-friendly website from {starterPrice} or discuss a custom app with Nejamul Haque.
         </motion.p>
 
         {/* Feature Pills */}
@@ -197,7 +193,7 @@ export function Hero3D() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.55 }}
-          className="mt-10 flex flex-col sm:flex-row gap-3.5 justify-center items-center"
+          className="mt-10 flex flex-col sm:flex-row sm:flex-wrap gap-3.5 justify-center items-center"
         >
           <Link
             href="/internships"
@@ -210,11 +206,11 @@ export function Hero3D() {
 
           <button
             onClick={() =>
-              document.getElementById("services")?.scrollIntoView({ behavior: "smooth" })
+              document.getElementById("packages")?.scrollIntoView({ behavior: "smooth" })
             }
             className="w-full sm:w-auto px-7 py-3.5 bg-white/[0.08] hover:bg-white/[0.14] text-white border border-white/[0.12] font-medium text-sm rounded-full transition-all active:scale-[0.98] backdrop-blur-md cursor-pointer flex items-center justify-center gap-2"
           >
-            <span>Explore Ecosystem</span>
+            <span>View Website Packages</span>
             <ArrowRight className="w-4 h-4 text-neutral-400" />
           </button>
           
