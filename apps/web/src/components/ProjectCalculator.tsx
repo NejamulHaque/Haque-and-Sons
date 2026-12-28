@@ -1,5 +1,6 @@
 "use client";
 
+import { useEnquiry } from "./Enquiry";
 import { useState } from "react";
 import {
   Calculator,
@@ -72,7 +73,7 @@ interface ProjectType {
   id: string;
   name: string;
   baseWeeks: number;
-  basePriceUSD: number;
+  basePriceINR: number;
   desc: string;
   icon: string;
 }
@@ -80,17 +81,25 @@ interface ProjectType {
 const PROJECT_TYPES: ProjectType[] = [
   {
     id: "startup-landing",
-    name: "Startup Landing & Brand MVP",
+    name: "Custom launch page",
     baseWeeks: 1.5,
-    basePriceUSD: 350,
-    desc: "High-converting modern animated landing with lead capture, rich SEO, and sub-second edge CDN.",
+    basePriceINR: 11999,
+    desc: "Custom design, animation, on-page SEO and lead capture for a product launch.",
     icon: "✨",
+  },
+  {
+    id: "ecommerce",
+    name: "Basic e-commerce website",
+    baseWeeks: 2,
+    basePriceINR: 19999,
+    desc: "Product catalogue, cart and standard checkout setup. Platform and transaction fees are extra.",
+    icon: "🛒",
   },
   {
     id: "3d-interactive",
     name: "3D Interactive Experience",
     baseWeeks: 2,
-    basePriceUSD: 550,
+    basePriceINR: 19999,
     desc: "Three.js / React Three Fiber canvas with particle systems, post-processing & shaders.",
     icon: "🌐",
   },
@@ -98,7 +107,7 @@ const PROJECT_TYPES: ProjectType[] = [
     id: "fullstack-app",
     name: "Full-Stack Web Application",
     baseWeeks: 2.5,
-    basePriceUSD: 650,
+    basePriceINR: 29999,
     desc: "Next.js 16 App Router, PostgreSQL / Neon DB, Better Auth, and custom API integrations.",
     icon: "⚡",
   },
@@ -106,15 +115,15 @@ const PROJECT_TYPES: ProjectType[] = [
     id: "ai-platform",
     name: "AI & Agent Platform",
     baseWeeks: 3,
-    basePriceUSD: 750,
-    desc: "LLM orchestration, vector search RAG, long-term memory & streaming chat interface.",
+    basePriceINR: 39999,
+    desc: "AI integration, conversation history and streaming chat. Add document search separately.",
     icon: "🧠",
   },
   {
     id: "saas-mvp",
     name: "SaaS MVP Launchpad",
     baseWeeks: 3.5,
-    basePriceUSD: 950,
+    basePriceINR: 59999,
     desc: "Complete subscription SaaS with Stripe, auth, analytics dashboard & admin controls.",
     icon: "🚀",
   },
@@ -124,26 +133,24 @@ interface FeatureOption {
   id: string;
   name: string;
   weeks: number;
-  priceUSD: number;
+  priceINR: number;
   category: string;
 }
 
 const FEATURES: FeatureOption[] = [
-  { id: "collab", name: "Real-time Collaboration (WebSockets / OT)", weeks: 0.5, priceUSD: 150, category: "Real-time" },
-  { id: "vector", name: "Semantic Vector Search & Embeddings", weeks: 0.5, priceUSD: 180, category: "AI" },
-  { id: "devsecops", name: "DevSecOps CI/CD + SAST & Secret Scanning", weeks: 0.5, priceUSD: 120, category: "Security" },
-  { id: "pwa", name: "Installable Offline-first PWA Support", weeks: 0.5, priceUSD: 90, category: "Mobile" },
-  { id: "analytics", name: "Custom Analytics & Geo-telemetry Dashboard", weeks: 0.5, priceUSD: 110, category: "Analytics" },
-  { id: "cms", name: "Dynamic Blog / MDX Engine", weeks: 0.5, priceUSD: 80, category: "Content" },
+  { id: "collab", name: "Real-time Collaboration (WebSockets / OT)", weeks: 0.5, priceINR: 7999, category: "Real-time" },
+  { id: "vector", name: "Semantic Vector Search & Embeddings", weeks: 0.5, priceINR: 9999, category: "AI" },
+  { id: "devsecops", name: "DevSecOps CI/CD + SAST & Secret Scanning", weeks: 0.5, priceINR: 4999, category: "Security" },
+  { id: "pwa", name: "Installable Offline-first PWA Support", weeks: 0.5, priceINR: 3499, category: "Mobile" },
+  { id: "analytics", name: "Custom Analytics & Geo-telemetry Dashboard", weeks: 0.5, priceINR: 4499, category: "Analytics" },
+  { id: "cms", name: "Dynamic Blog / MDX Engine", weeks: 0.5, priceINR: 3999, category: "Content" },
 ];
 
 export function ProjectCalculator() {
+  const enquiry = useEnquiry();
   const [currency, setCurrency] = useState<CurrencyCode>("INR");
-  const [selectedType, setSelectedType] = useState<string>("ai-platform");
-  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([
-    "vector",
-    "devsecops",
-  ]);
+  const [selectedType, setSelectedType] = useState<string>("startup-landing");
+  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [timelineSpeed, setTimelineSpeed] = useState<"standard" | "expedited">("standard");
 
   const currentType = PROJECT_TYPES.find((t) => t.id === selectedType) || PROJECT_TYPES[0];
@@ -167,11 +174,11 @@ export function ProjectCalculator() {
     return Math.ceil(weeks);
   };
 
-  const calculateEstimateUSD = () => {
-    let price = currentType.basePriceUSD;
+  const calculateEstimateINR = () => {
+    let price = currentType.basePriceINR;
     selectedFeatures.forEach((fId) => {
       const f = FEATURES.find((item) => item.id === fId);
-      if (f) price += f.priceUSD;
+      if (f) price += f.priceINR;
     });
     if (timelineSpeed === "expedited") {
       price = Math.round(price * 1.25);
@@ -179,8 +186,8 @@ export function ProjectCalculator() {
     return price;
   };
 
-  const formatPrice = (usdAmount: number) => {
-    return activeCurrency.format(usdAmount);
+  const formatPrice = (rupees: number) => {
+    return activeCurrency.format(rupees / CURRENCIES.INR.rate);
   };
 
   const handleApplyToContact = () => {
@@ -189,17 +196,11 @@ export function ProjectCalculator() {
       .filter(Boolean)
       .join(", ");
 
-    const totalFormatted = formatPrice(calculateEstimateUSD());
+    const totalFormatted = formatPrice(calculateEstimateINR());
 
-    const summary = `Project Scope Estimate:\n- Archetype: ${currentType.name}\n- Selected Modules: ${featureNames || "Core setup"}\n- Delivery Pace: ${timelineSpeed === "expedited" ? "Expedited Fast-Track" : "Standard Agile"}\n- Target Timeline: ~${calculateTotalWeeks()} Weeks\n- Estimated Investment: ${totalFormatted} (${currency})\n\nLet's discuss requirements!`;
+    const summary = `Project Scope Estimate:\n- Project type: ${currentType.name}\n- Selected Modules: ${featureNames || "Core setup"}\n- Delivery Pace: ${timelineSpeed === "expedited" ? "Expedited Fast-Track" : "Standard"}\n- Target Timeline: ~${calculateTotalWeeks()} Weeks\n- Estimated Investment: ${totalFormatted} (${currency})\n\nLet's discuss requirements!`;
 
-    const messageInput = document.getElementById("message") as HTMLTextAreaElement | null;
-    if (messageInput) {
-      messageInput.value = summary;
-      messageInput.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    enquiry?.select(summary);
   };
 
   return (
@@ -215,11 +216,11 @@ export function ProjectCalculator() {
             Estimate Your Project Scope
           </h2>
           <p className="mt-4 text-neutral-400 text-base sm:text-lg leading-relaxed">
-            Accessible, founder-friendly pricing built for startups and growing teams. Configure your modules and timeline for transparent estimates.
+            Introductory starting prices for custom builds. Choose optional features below. Currency conversions are approximate.
           </p>
 
           {/* Currency Switcher */}
-          <div className="mt-8 inline-flex items-center gap-1 p-1 rounded-full bg-[#0c0c0e] border border-white/[0.08] backdrop-blur-md">
+          <div className="mt-8 inline-flex flex-wrap justify-center items-center gap-1 p-1 rounded-2xl bg-[#0c0c0e] border border-white/[0.08] backdrop-blur-md">
             <div className="px-3 py-1 text-xs font-medium text-neutral-400 flex items-center gap-1.5">
               <Coins className="w-3.5 h-3.5 text-cyan-400" />
               <span>Currency:</span>
@@ -252,7 +253,7 @@ export function ProjectCalculator() {
             {/* Step 1: Archetype */}
             <div>
               <label className="block font-semibold uppercase tracking-wider text-xs text-neutral-400 mb-3">
-                1. Select Core Archetype
+                1. Select Project type
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {PROJECT_TYPES.map((type) => {
@@ -271,7 +272,7 @@ export function ProjectCalculator() {
                         <span className="text-2xl">{type.icon}</span>
                         <div className="text-right">
                           <span className="text-xs font-semibold text-white">
-                            From {formatPrice(type.basePriceUSD)}
+                            From {formatPrice(type.basePriceINR)}
                           </span>
                           <span className="block text-[11px] text-neutral-500 font-mono">
                             ~{type.baseWeeks}w base
@@ -317,7 +318,7 @@ export function ProjectCalculator() {
                         <div>
                           <p className="text-xs font-medium text-white">{feat.name}</p>
                           <span className="text-[10px] text-neutral-400 font-mono">
-                            +{feat.weeks}w • +{formatPrice(feat.priceUSD)}
+                            +{feat.weeks}w • +{formatPrice(feat.priceINR)}
                           </span>
                         </div>
                       </div>
@@ -342,7 +343,7 @@ export function ProjectCalculator() {
                   }`}
                 >
                   <Clock className="w-4 h-4 text-cyan-400" />
-                  Standard Agile Pace
+                  Standard delivery
                 </button>
                 <button
                   onClick={() => setTimelineSpeed("expedited")}
@@ -353,7 +354,7 @@ export function ProjectCalculator() {
                   }`}
                 >
                   <Zap className="w-4 h-4 text-yellow-400" />
-                  Fast-Track Launch (+Priority)
+                  Priority delivery (+25%)
                 </button>
               </div>
             </div>
@@ -368,7 +369,7 @@ export function ProjectCalculator() {
                     Estimated Investment &amp; Timeline
                   </span>
                   <div className="text-3xl sm:text-4xl font-bold tracking-tight text-white mt-1">
-                    {formatPrice(calculateEstimateUSD())}
+                    {formatPrice(calculateEstimateINR())}
                     <span className="text-xs font-normal text-neutral-400 block mt-1">
                       ~{calculateTotalWeeks()} Weeks Target
                     </span>
@@ -382,7 +383,7 @@ export function ProjectCalculator() {
               <div className="py-6 space-y-3.5 text-xs border-b border-white/[0.08]">
                 <div className="flex justify-between items-center text-neutral-400">
                   <span className="flex items-center gap-2">
-                    <Layers className="w-3.5 h-3.5 text-cyan-400" /> Core Archetype
+                    <Layers className="w-3.5 h-3.5 text-cyan-400" /> Project type
                   </span>
                   <span className="font-medium text-white">{currentType.name}</span>
                 </div>
@@ -396,9 +397,9 @@ export function ProjectCalculator() {
                 </div>
                 <div className="flex justify-between items-center text-neutral-400">
                   <span className="flex items-center gap-2">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Security Standard
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Development standard
                   </span>
-                  <span className="font-medium text-emerald-400">DevSecOps Hardened</span>
+                  <span className="font-medium text-emerald-400">Standard checks</span>
                 </div>
                 <div className="flex justify-between items-center text-neutral-400">
                   <span className="flex items-center gap-2">
@@ -416,14 +417,14 @@ export function ProjectCalculator() {
 
               <div className="pt-6">
                 <p className="text-xs text-neutral-400 mb-6 leading-relaxed font-normal">
-                  Every Haque &amp; Sons project includes full source code ownership, automated CI/CD security audits, responsive UI, and 30 days of post-launch guarantee.
+                  Estimates exclude domain, hosting and third-party usage fees. We confirm the scope and total before work begins.
                 </p>
 
                 <button
                   onClick={handleApplyToContact}
                   className="w-full py-3.5 rounded-full font-medium text-sm text-black bg-white hover:bg-neutral-200 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 shadow-sm"
                 >
-                  <span>Lock in Estimate &amp; Inquire</span>
+                  <span>Ask about this estimate</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

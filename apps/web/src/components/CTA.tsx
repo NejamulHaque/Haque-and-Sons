@@ -1,5 +1,6 @@
 "use client";
 
+import { useEnquiry } from "./Enquiry";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Send, CheckCircle, AlertCircle, Sparkles, MessageSquare, Copy, Check } from "lucide-react";
@@ -40,6 +41,7 @@ function XSvg({ size = 20 }: { size?: number }) {
 }
 
 export function CTA() {
+  const enquiry = useEnquiry();
   const [formState, setFormState] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [errorMsg, setErrorMsg] = useState("");
@@ -47,25 +49,26 @@ export function CTA() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const scope = enquiry?.scope || "";
     setFormState("submitting");
     setErrorMsg("");
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, message: [scope, formData.message.trim()].filter(Boolean).join("\n\n") }),
       });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Failed to send");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.success !== true) {
+        throw new Error(data?.error || "Unable to confirm delivery. Please email us directly.");
       }
       setFormState("success");
+      setTimeout(() => setFormState("idle"), 3000);
+      if (scope) enquiry?.clear(scope);
       setFormData({ name: "", email: "", message: "" });
-      setTimeout(() => setFormState("idle"), 5000);
     } catch (err: unknown) {
       setFormState("error");
       setErrorMsg(err instanceof Error ? err.message : "Something went wrong");
-      setTimeout(() => setFormState("idle"), 5000);
     }
   };
 
@@ -95,7 +98,7 @@ export function CTA() {
             </span>
           </h2>
           <p className="text-neutral-400 max-w-2xl mx-auto text-base sm:text-lg leading-relaxed font-normal">
-            Ready to build a production AI system, scale your platform, or launch a new digital product? Send a message to start the conversation.
+            Tell us about your business, your timeline and what you need. We’ll reply by email.
           </p>
         </motion.div>
 
@@ -110,6 +113,8 @@ export function CTA() {
                   </label>
                   <input
                     id="name"
+                    maxLength={100}
+                    disabled={formState === "submitting"}
                     type="text"
                     required
                     value={formData.name}
@@ -125,6 +130,8 @@ export function CTA() {
                   </label>
                   <input
                     id="email"
+                    maxLength={254}
+                    disabled={formState === "submitting"}
                     type="email"
                     required
                     value={formData.email}
@@ -135,12 +142,21 @@ export function CTA() {
                 </div>
 
                 <div>
+                  {enquiry?.scope && (
+                    <div className="mb-4 rounded-xl border border-white/15 p-4 text-sm text-neutral-200">
+                      <p className="whitespace-pre-line">{enquiry.scope}</p>
+                      <button type="button" className="mt-2 underline" disabled={formState === "submitting"}
+                        onClick={() => enquiry.select("")}>Remove selection</button>
+                    </div>
+                  )}
                   <label htmlFor="message" className="block text-xs font-medium uppercase tracking-wider text-neutral-400 mb-2">
-                    Project Details &amp; Scope
+                    Project details {enquiry?.scope ? "(optional)" : ""}
                   </label>
                   <textarea
                     id="message"
-                    required
+                    disabled={formState === "submitting"}
+                    maxLength={4000}
+                    required={!enquiry?.scope}
                     rows={5}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -157,7 +173,8 @@ export function CTA() {
 
                 <button
                   type="submit"
-                  disabled={formState !== "idle"}
+                  aria-live="polite"
+                  disabled={formState === "submitting" || formState === "success"}
                   className="w-full py-3.5 rounded-full font-semibold text-sm text-black bg-white hover:bg-neutral-200 transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer active:scale-98 shadow-sm"
                 >
                   {formState === "idle" && (
